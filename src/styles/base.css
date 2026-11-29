@@ -1,0 +1,146 @@
+/*
+ * Design tokens and base styles, taken from the designer's screenshots (green B2B theme).
+ * When the Figma file arrives, its named styles replace the values here; components only use
+ * these variables, so the rest of the CSS should not need to change.
+ */
+:root {
+  /* Brand */
+  --color-primary: #2f6b4f;
+  --color-primary-hover: #255a41;
+  --color-primary-soft: #eaf4ee;
+  --color-primary-border: #b9d8c6;
+  --gradient-primary: linear-gradient(120deg, #2b6549 0%, #3c8562 100%);
+
+  /* Neutrals */
+  --color-text: #17201b;
+  --color-text-muted: #66706b;
+  --color-text-faint: #8d9690;
+  --color-border: #e3e8e5;
+  --color-surface: #ffffff;
+  --color-page: #f5f7f6;
+
+  --color-on-primary: #ffffff;        /* text on primary buttons and badges */
+  --color-on-gradient: #ffffff;       /* text on the green banners, which stay dark in both themes */
+  --color-row-hover: #fafbfa;
+  --color-overlay: rgb(16 24 20 / 45%);
+  --color-glass: rgb(255 255 255 / 92%);
+
+  /* States */
+  --color-danger: #c93c3c;
+  --color-danger-soft: #fdecec;
+  --color-danger-border: #f0c4c4;
+  --color-warning: #b26b00;
+  --color-warning-soft: #fff4e0;
+  --color-info: #2b5ea8;
+  --color-info-soft: #e8f0fb;
+  --color-success: #2f8a57;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-card: 0 1px 2px rgb(16 24 20 / 4%), 0 2px 8px rgb(16 24 20 / 4%);
+  --shadow-raised: 0 8px 24px rgb(16 24 20 / 10%);
+
+  /* Type: Inter for Latin, Noto Sans Georgian for Georgian (the browser picks per character). */
+  --font-sans: 'Inter Variable', 'Noto Sans Georgian Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --content-width: 1280px;
+
+  color-scheme: light;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Dark theme: the same tokens with dark values (see src/theme/theme.ts for when it applies).
+ * Surfaces step up in lightness instead of using shadows, which do not read on dark
+ * backgrounds. The brand green turns lighter, so it keeps its contrast as text and as buttons,
+ * which then carry dark text.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #5bb88a;
+  --color-primary-hover: #74c89d;
+  --color-primary-soft: #1b2e25;
+  --color-primary-border: #2f5a45;
+  --gradient-primary: linear-gradient(120deg, #1c4332 0%, #2a6047 100%);
+  --color-on-primary: #0d1712;
+
+  --color-text: #e4ebe7;
+  --color-text-muted: #a3afa8;
+  --color-text-faint: #76827b;
+  --color-border: #2a332e;
+  --color-surface: #18201c;
+  --color-page: #101512;
+  --color-row-hover: #1d2621;
+  --color-overlay: rgb(0 0 0 / 60%);
+  --color-glass: rgb(24 32 28 / 92%);
+
+  --color-danger: #f07a7a;
+  --color-danger-soft: #3a1f1f;
+  --color-danger-border: #5c2c2c;
+  --color-warning: #e8a64a;
+  --color-warning-soft: #3a2c16;
+  --color-info: #8db4ec;
+  --color-info-soft: #1c2a3d;
+  --color-success: #5bb88a;
+
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 2%);
+  --shadow-raised: 0 12px 32px rgb(0 0 0 / 50%);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.25; }
+a { color: var(--color-primary); }
+button, input, select { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Small section labels. In Georgian, uppercase is Mtavruli, as the design uses for these labels. */
+.caps {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.page-status { padding: 48px 24px; text-align: center; color: var(--color-text-muted); }
+[role='alert'] { color: var(--color-danger); }
+
+/* Long Georgian words (დისტრიბუტორებისგან) must wrap rather than push the page sideways. */
+h1, h2, h3 { overflow-wrap: break-word; }
+
+@media (max-width: 640px) {
+  :root { font-size: 14px; }
+  .container { padding: 0 16px; }
+}

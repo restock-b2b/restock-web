@@ -1,0 +1,30 @@
+# Restock web in Docker. The API runs from its own repository (restock-api); this container joins
+# that stack's network, so nginx reaches the API by its service name, "api".
+#
+#   docker compose up -d --build     # next to the API dev stack: http://localhost:5080
+#
+# Next to the API demo stack instead (port 5081), from PowerShell:
+#
+#   $env:API_NETWORK = "restock-demo_default"; $env:WEB_PORT = "5081"
+#   docker compose -p restock-web-demo up -d --build
+#
+# Start the API stack first: the network must exist, and nginx looks up "api" when it starts.
+
+name: restock-web
+
+services:
+  web:
+    build: .
+    environment:
+      API_UPSTREAM: http://api:8080
+    ports:
+      # Not 5173, so it can run next to the Vite dev server (npm run dev).
+      - "${WEB_PORT:-5080}:8080"
+    networks: [api]
+    restart: unless-stopped
+
+networks:
+  api:
+    # The API stack's default network: "<compose project>_default".
+    name: ${API_NETWORK:-restock_default}
+    external: true

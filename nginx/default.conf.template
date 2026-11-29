@@ -1,0 +1,47 @@
+# Serves the built app and forwards /api and /health to the API, so the browser sees a single
+# origin: no CORS, and the refresh-token cookie (Path=/api, SameSite=Strict) just works.
+# TLS belongs to the reverse proxy in front of this container (deployment, stage 7).
+#
+# A template: at start-up the nginx image fills in the API_UPSTREAM variable (only variables that are set,
+# so nginx's own $host etc. are kept) and writes the result to /etc/nginx/conf.d/default.conf.
+
+server {
+    listen 8080;
+    server_tokens off;
+    root /usr/share/nginx/html;
+
+    # Inherited by every location below, as long as a location adds no add_header of its own.
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location /api/ {
+        proxy_pass ${API_UPSTREAM};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # The API does not trust these headers yet (UseForwardedHeaders is deployment work), so it
+        # sees nginx as the client: per-IP rate limits and audit IPs show this container's address.
+
+        # The API accepts image uploads up to 5 MB; nginx's default limit is 1 MB.
+        client_max_body_size 6m;
+    }
+
+    location = /health {
+        proxy_pass ${API_UPSTREAM};
+    }
+
+    # Bundled files carry a content hash in their name, so they can be cached for good.
+    location /assets/ {
+        expires max;
+        try_files $uri =404;
+    }
+
+    # Client-side routing: every other path is the app. index.html is never cached, so a new
+    # deployment is picked up on the next load.
+    location / {
+        expires -1;
+        try_files $uri /index.html;
+    }
+}
