@@ -20,8 +20,6 @@ TanStack Query, and a typed API client generated from the API's OpenAPI document
 - **home pages:** the shop's storefront, the distributor's dashboard, the administrator's
   approval queue; **reports:** turnover per day or month, best products, receivables by age.
 
-Every page the API supports is built; the Figma file will replace the provisional theme.
-
 ## Run it
 
 ```powershell
