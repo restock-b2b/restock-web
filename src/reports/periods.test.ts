@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { periodsBetween } from './periods'
+import { formatPeriod, periodsBetween } from './periods'
+
+describe('formatPeriod', () => {
+  it('writes days and months with dots, day or month first', () => {
+    expect(formatPeriod('2026-11-04')).toBe('04.11.2026')
+    expect(formatPeriod('2026-11')).toBe('11.2026')
+  })
+})
 
 describe('periodsBetween', () => {
   it('lists every day of the range, across a month end', () => {

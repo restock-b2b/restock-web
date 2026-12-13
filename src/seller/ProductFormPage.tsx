@@ -13,6 +13,7 @@ import { errorMessage, type Language } from '../i18n'
 import { formatQuantity } from '../lib/format'
 import { localizedName } from '../lib/localized'
 import { fileBody } from '../lib/upload'
+import { SelectValue } from '../components/SelectValue'
 
 type Schemas = components['schemas']
 type ProductDetail = Schemas['ProductDetail']
@@ -169,7 +170,7 @@ function ProductForm({ product }: { product: ProductDetail | undefined }) {
             </label>
             <label className="field">
               {labels.categoryId}
-              <select className="select" required value={draft.categoryId} onChange={set('categoryId')}>
+              <select className="select" required value={draft.categoryId} onChange={set('categoryId')}><SelectValue />
                 <option value="" disabled />
                 {flatten(categories.data ?? []).map(({ node, depth }) => (
                   <option key={node.id} value={node.id}>
@@ -186,7 +187,7 @@ function ProductForm({ product }: { product: ProductDetail | undefined }) {
             </label>
             <label className="field">
               {labels.unit}
-              <select className="select" value={draft.unit} onChange={set('unit')}>
+              <select className="select" value={draft.unit} onChange={set('unit')}><SelectValue />
                 {units.map((unit) => (
                   <option key={unit} value={unit}>
                     {t(`units.${unit}`)}

@@ -8,6 +8,7 @@ import { LanguageSwitcher } from '../app/LanguageSwitcher'
 import { useAuth, useCurrentUser } from '../auth/context'
 import { FormError, PageHeader, StatusBadge } from '../components/ui'
 import { formatDateTime } from '../lib/format'
+import { deviceLabel } from './devices'
 import { useRoleName } from './roles'
 
 /** The signed-in user's own settings: profile, language, password and signed-in devices. */
@@ -161,7 +162,7 @@ function Sessions() {
           <li key={s.sessionId} className="session-row">
             <Monitor size={20} aria-hidden />
             <span>
-              <strong>{s.deviceLabel ?? s.ipAddress ?? '—'}</strong> {s.isCurrent && <StatusBadge tone="green">{t('account.thisDevice')}</StatusBadge>}
+              <strong>{s.deviceLabel ? deviceLabel(s.deviceLabel, t) : (s.ipAddress ?? '—')}</strong> {s.isCurrent && <StatusBadge tone="green">{t('account.thisDevice')}</StatusBadge>}
               <small>
                 {t('account.lastUsed', { date: formatDateTime(s.lastUsedAt) })}
                 {s.ipAddress && s.deviceLabel && ` · ${s.ipAddress}`}

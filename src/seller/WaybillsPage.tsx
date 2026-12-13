@@ -9,6 +9,7 @@ import { errorMessage } from '../i18n'
 import { formatDateTime } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { columnLabels } from '../lib/columnLabels'
+import { SelectValue } from '../components/SelectValue'
 
 type Schemas = components['schemas']
 type WaybillStatus = Schemas['WaybillStatus']
@@ -71,7 +72,7 @@ export function WaybillsPage() {
     <section>
       <PageHeader title={t('waybills.title')} subtitle={t('waybills.subtitle')} />
       <div className="toolbar">
-        <select className="select" aria-label={t('common.status')} value={values.status} onChange={(e) => setFilters({ status: e.target.value })}>
+        <select className="select" aria-label={t('common.status')} value={values.status} onChange={(e) => setFilters({ status: e.target.value })}><SelectValue />
           <option value="">{t('common.all')}</option>
           {(Object.keys(statusTone) as WaybillStatus[]).map((s) => (
             <option key={s} value={s}>

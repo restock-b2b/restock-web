@@ -11,6 +11,7 @@ import { Dialog, FormError, LoadState, PageHeader, StatusBadge } from '../compon
 import { formatDate, formatDateTime, formatMoney, formatQuantity, formatUnitPrice } from '../lib/format'
 import { orderStatusTone, paymentStatusTone } from './status'
 import { columnLabels } from '../lib/columnLabels'
+import { SelectValue } from '../components/SelectValue'
 
 type Schemas = components['schemas']
 type Order = Schemas['OrderDetail']
@@ -389,7 +390,7 @@ function PaymentButton({ order }: { order: Order }) {
           </label>
           <label className="field">
             {t('orderPage.method')}
-            <select className="select" value={method} onChange={(e) => setMethod(e.target.value as Schemas['PaymentMethod'])}>
+            <select className="select" value={method} onChange={(e) => setMethod(e.target.value as Schemas['PaymentMethod'])}><SelectValue />
               {paymentMethods.map((m) => (
                 <option key={m} value={m}>
                   {t(`paymentMethod.${m}`)}

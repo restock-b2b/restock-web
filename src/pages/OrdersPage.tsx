@@ -10,6 +10,7 @@ import { formatDateTime, formatMoney } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { orderStatusTone, paymentStatusTone } from '../orders/status'
 import { columnLabels } from '../lib/columnLabels'
+import { SelectValue } from '../components/SelectValue'
 
 type OrderStatus = components['schemas']['OrderStatus']
 
@@ -59,7 +60,7 @@ export function OrdersPage() {
             if (e.key === 'Enter') setFilters({ q: e.currentTarget.value.trim() })
           }}
         />
-        <select className="select" aria-label={t('common.status')} value={values.status} onChange={(e) => setFilters({ status: e.target.value })}>
+        <select className="select" aria-label={t('common.status')} value={values.status} onChange={(e) => setFilters({ status: e.target.value })}><SelectValue />
           <option value="">{t('orders.allStatuses')}</option>
           {statuses.map((status) => (
             <option key={status} value={status}>
@@ -68,7 +69,7 @@ export function OrdersPage() {
           ))}
         </select>
         {bothSides && (
-          <select className="select" aria-label={t('orders.bothSides')} value={values.role} onChange={(e) => setFilters({ role: e.target.value })}>
+          <select className="select" aria-label={t('orders.bothSides')} value={values.role} onChange={(e) => setFilters({ role: e.target.value })}><SelectValue />
             <option value="">{t('orders.bothSides')}</option>
             <option value="buyer">{t('orders.placedByUs')}</option>
             <option value="seller">{t('orders.receivedByUs')}</option>

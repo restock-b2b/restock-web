@@ -8,6 +8,7 @@ import type { components } from '../api/schema'
 import { Dialog, FormError, LoadState, PageHeader, StatusBadge, type Tone } from '../components/ui'
 import { errorMessage } from '../i18n'
 import { formatDateTime } from '../lib/format'
+import { SelectValue } from '../components/SelectValue'
 
 type Schemas = components['schemas']
 type Connection = Schemas['IntegrationDto']
@@ -133,7 +134,7 @@ function ConnectionCard({ connection, onEdit }: { connection: Connection; onEdit
         </button>
         {erp && (
           <span className="sync-control">
-            <select className="select" aria-label={t('integrations.sync')} value={entity} onChange={(e) => setEntity(e.target.value as SyncEntity)}>
+            <select className="select" aria-label={t('integrations.sync')} value={entity} onChange={(e) => setEntity(e.target.value as SyncEntity)}><SelectValue />
               {syncEntities.map((e) => (
                 <option key={e} value={e}>
                   {t(`syncEntity.${e}`)}
@@ -240,7 +241,7 @@ function ConnectionDialog({ connection, taken, onClose }: { connection: Connecti
       <form onSubmit={submit}>
         <label className="field">
           {t('integrations.provider')}
-          <select className="select" value={provider} disabled={connection !== null} onChange={(e) => setProvider(e.target.value as Provider)}>
+          <select className="select" value={provider} disabled={connection !== null} onChange={(e) => setProvider(e.target.value as Provider)}><SelectValue />
             {available.map((p) => (
               <option key={p} value={p}>
                 {t(`integrationProvider.${p}`)}

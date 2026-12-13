@@ -17,6 +17,7 @@ import {
   useCatalogProducts,
   type CatalogDistributor,
 } from './queries'
+import { SelectValue } from '../components/SelectValue'
 
 /**
  * The wholesale catalog: the products of the shop's partner distributors, priced for the shop.
@@ -61,7 +62,7 @@ export function CatalogPage() {
         </button>
         <label className="catalog-sort">
           {t('catalog.sort.label')}
-          <select className="select" value={filters.sort} onChange={(event) => update({ sort: event.target.value as SortOrder })}>
+          <select className="select" value={filters.sort} onChange={(event) => update({ sort: event.target.value as SortOrder })}><SelectValue />
             {sortOrders.map((order) => (
               <option key={order} value={order}>
                 {t(`catalog.sort.${order}`)}

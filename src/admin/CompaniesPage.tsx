@@ -9,6 +9,7 @@ import { errorMessage } from '../i18n'
 import { formatDateTime } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { columnLabels } from '../lib/columnLabels'
+import { SelectValue } from '../components/SelectValue'
 
 type Schemas = components['schemas']
 type Company = Schemas['CompanyAdminRow']
@@ -82,7 +83,7 @@ export function CompaniesPage() {
             if (e.key === 'Enter') setFilters({ q: e.currentTarget.value.trim() })
           }}
         />
-        <select className="select" aria-label={t('common.status')} value={values.status} onChange={(e) => setFilters({ status: e.target.value })}>
+        <select className="select" aria-label={t('common.status')} value={values.status} onChange={(e) => setFilters({ status: e.target.value })}><SelectValue />
           <option value="">{t('common.all')}</option>
           {(Object.keys(statusTone) as CompanyStatus[]).map((s) => (
             <option key={s} value={s}>
@@ -90,7 +91,7 @@ export function CompaniesPage() {
             </option>
           ))}
         </select>
-        <select className="select" aria-label={t('companies.columns.type')} value={values.type} onChange={(e) => setFilters({ type: e.target.value })}>
+        <select className="select" aria-label={t('companies.columns.type')} value={values.type} onChange={(e) => setFilters({ type: e.target.value })}><SelectValue />
           <option value="">{t('companies.allTypes')}</option>
           {companyTypes.map((type) => (
             <option key={type} value={type}>

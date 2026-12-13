@@ -10,6 +10,7 @@ import { Dialog, FormError, LoadState, PageHeader, StatusBadge, type Tone } from
 import { formatDateTime, formatMoney, formatQuantity } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { columnLabels } from '../lib/columnLabels'
+import { SelectValue } from '../components/SelectValue'
 
 type Schemas = components['schemas']
 type Partnership = Schemas['PartnershipDto']
@@ -343,7 +344,7 @@ function TermsDialog({ partnership, approving, onClose }: { partnership: Partner
           </label>
           <label className="field">
             {labels.priceListId}
-            <select className="select" value={form.priceListId} onChange={(e) => setForm({ ...form, priceListId: e.target.value })}>
+            <select className="select" value={form.priceListId} onChange={(e) => setForm({ ...form, priceListId: e.target.value })}><SelectValue />
               <option value="">{t('partners.defaultPriceList')}</option>
               {priceLists.data
                 ?.filter((l) => !l.isDefault)

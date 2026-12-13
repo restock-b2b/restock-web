@@ -10,6 +10,7 @@ import { Dialog, FormError, LoadState, PageHeader, Pagination, StatusBadge } fro
 import { formatQuantity } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { columnLabels } from '../lib/columnLabels'
+import { SelectValue } from '../components/SelectValue'
 
 type StockRow = components['schemas']['StockRow']
 
@@ -70,7 +71,7 @@ export function InventoryPage() {
               }}
             />
             {(warehouses.data?.length ?? 0) > 1 && (
-              <select className="select" aria-label={t('inventory.warehouse')} value={values.warehouse} onChange={(e) => setFilters({ warehouse: e.target.value })}>
+              <select className="select" aria-label={t('inventory.warehouse')} value={values.warehouse} onChange={(e) => setFilters({ warehouse: e.target.value })}><SelectValue />
                 <option value="">{t('inventory.allWarehouses')}</option>
                 {warehouses.data?.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -199,7 +200,7 @@ function CountDialog({ row, onClose }: { row: StockRow | null; onClose(): void }
           <>
             <label className="field">
               {t('inventory.product')}
-              <select className="select" required value={productId} onChange={(e) => setProductId(e.target.value)}>
+              <select className="select" required value={productId} onChange={(e) => setProductId(e.target.value)}><SelectValue />
                 <option value="" disabled />
                 {products.data?.items.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -210,7 +211,7 @@ function CountDialog({ row, onClose }: { row: StockRow | null; onClose(): void }
             </label>
             <label className="field">
               {t('inventory.warehouse')}
-              <select className="select" required value={warehouseId || warehouses.data?.[0]?.id || ''} onChange={(e) => setWarehouseId(e.target.value)}>
+              <select className="select" required value={warehouseId || warehouses.data?.[0]?.id || ''} onChange={(e) => setWarehouseId(e.target.value)}><SelectValue />
                 {warehouses.data?.map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.name}

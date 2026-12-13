@@ -7,6 +7,7 @@ import { formatDateTime } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { ka } from '../i18n/ka'
 import { columnLabels } from '../lib/columnLabels'
+import { SelectValue } from '../components/SelectValue'
 
 /**
  * Record types the API audits (the second argument of every `db.Audit(...)` call), offered as a
@@ -36,7 +37,7 @@ export function AuditPage() {
     <section>
       <PageHeader title={t('audit.title')} subtitle={t('audit.subtitle')} />
       <div className="toolbar">
-        <select className="select" aria-label={t('audit.entityType')} value={values.type} onChange={(e) => setFilters({ type: e.target.value })}>
+        <select className="select" aria-label={t('audit.entityType')} value={values.type} onChange={(e) => setFilters({ type: e.target.value })}><SelectValue />
           <option value="">{t('audit.allTypes')}</option>
           {entityTypes.map((type) => (
             <option key={type} value={type}>
@@ -73,7 +74,11 @@ export function AuditPage() {
                       <small>{[entry.company, entry.ipAddress].filter(Boolean).join(' · ')}</small>
                     </td>
                     <td>
-                      <code>{entry.action}</code>
+                      {Object.hasOwn(ka.auditAction, entry.action) ? (
+                        <span title={entry.action}>{t(`auditAction.${entry.action as keyof typeof ka.auditAction}`)}</span>
+                      ) : (
+                        <code>{entry.action}</code>
+                      )}
                     </td>
                     <td>
                       {Object.hasOwn(ka.auditEntity, entry.entityType) ? t(`auditEntity.${entry.entityType as keyof typeof ka.auditEntity}`) : entry.entityType}

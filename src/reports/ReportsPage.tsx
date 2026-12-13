@@ -7,9 +7,10 @@ import { useCurrentUser } from '../auth/context'
 import { LoadState, PageHeader } from '../components/ui'
 import { addDays, formatMoney, formatQuantity, todayInTbilisi } from '../lib/format'
 import { useListParams } from '../lib/listParams'
-import { periodsBetween } from './periods'
+import { formatPeriod, periodsBetween } from './periods'
 import { columnLabels } from '../lib/columnLabels'
 import { DateField } from '../components/DateField'
+import { SelectValue } from '../components/SelectValue'
 
 type SalesSummary = components['schemas']['SalesSummary']
 
@@ -46,7 +47,7 @@ export function ReportsPage() {
       <PageHeader title={t('reports.title')} />
       <div className="toolbar report-filters">
         {user.company.type === 'both' && (
-          <select className="select" aria-label={t('reports.title')} value={query.role} onChange={(e) => setFilters({ role: e.target.value })}>
+          <select className="select" aria-label={t('reports.title')} value={query.role} onChange={(e) => setFilters({ role: e.target.value })}><SelectValue />
             <option value="seller">{t('reports.sales')}</option>
             <option value="buyer">{t('reports.purchases')}</option>
           </select>
@@ -59,7 +60,7 @@ export function ReportsPage() {
           <span>{t('reports.to')}</span>
           <DateField min={query.from} max={today} value={query.to} onChange={(to) => setFilters({ to })} />
         </label>
-        <select className="select" aria-label={t('reports.byDay')} value={query.groupBy} onChange={(e) => setFilters({ by: e.target.value })}>
+        <select className="select" aria-label={t('reports.byDay')} value={query.groupBy} onChange={(e) => setFilters({ by: e.target.value })}><SelectValue />
           <option value="day">{t('reports.byDay')}</option>
           <option value="month">{t('reports.byMonth')}</option>
         </select>
@@ -146,7 +147,7 @@ function Chart({ summary, groupBy }: { summary: SalesSummary; groupBy: 'day' | '
       <h2>{t('reports.chartLabel')}</h2>
       <div className="bar-chart" aria-hidden>
         {bars.map((p, i) => (
-          <div key={p.period} className="bar-column" title={`${p.period}: ${formatMoney(p.gross)} · ${p.orders}`}>
+          <div key={p.period} className="bar-column" title={`${formatPeriod(p.period)}: ${formatMoney(p.gross)} · ${t('reports.orders')}: ${p.orders}`}>
             <span className="bar" style={{ height: `${(Number(p.gross) / max) * 100}%` }} />
             <small>{(bars.length - 1 - i) % labelEvery === 0 ? (groupBy === 'day' ? p.period.slice(8) : p.period.slice(2)) : ''}</small>
           </div>
@@ -160,7 +161,7 @@ function Chart({ summary, groupBy }: { summary: SalesSummary; groupBy: 'day' | '
           <tbody>
             {summary.points.map((p) => (
               <tr key={p.period}>
-                <th>{p.period}</th>
+                <th>{formatPeriod(p.period)}</th>
                 <td>{formatMoney(p.gross)}</td>
                 <td>{p.orders}</td>
               </tr>

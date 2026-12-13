@@ -1,4 +1,13 @@
-import { addDays } from '../lib/format'
+import { addDays, formatDate } from '../lib/format'
+
+/**
+ * A chart period as the user reads it: a day (`YYYY-MM-DD`) as 13.12.2026, a month (`YYYY-MM`)
+ * as 12.2026, the same in both languages like every other date in the app.
+ */
+export function formatPeriod(period: string): string {
+  if (period.length === 7) return `${period.slice(5)}.${period.slice(0, 4)}`
+  return formatDate(period)
+}
 
 /**
  * Every day (`YYYY-MM-DD`) or month (`YYYY-MM`) from `from` to `to`, inclusive. The API leaves

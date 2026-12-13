@@ -11,6 +11,7 @@ import { formatQuantity, formatUnitPrice } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { columnLabels } from '../lib/columnLabels'
 import { DateField } from '../components/DateField'
+import { SelectValue } from '../components/SelectValue'
 
 type PriceList = components['schemas']['PriceListDto']
 
@@ -187,7 +188,7 @@ function AddPrice({ listId, onSaved }: { listId: string; onSaved(): void }) {
       <div className="form-grid">
         <label className="field wide">
           {t('priceLists.product')}
-          <select className="select" required value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })}>
+          <select className="select" required value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })}><SelectValue />
             <option value="" disabled />
             {products.data?.items.map((p) => (
               <option key={p.id} value={p.id}>

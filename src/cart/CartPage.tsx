@@ -16,6 +16,7 @@ import { errorMessage } from '../i18n'
 import { ka, type Messages } from '../i18n/ka'
 import { formatMoney, formatQuantity, formatUnitPrice, todayInTbilisi } from '../lib/format'
 import { DateField } from '../components/DateField'
+import { SelectValue } from '../components/SelectValue'
 
 /**
  * The shop's carts, one per distributor, each checked out into its own order. Every amount is
@@ -291,7 +292,7 @@ function CheckoutForm({ cart, onPlaced }: { cart: Cart; onPlaced(orderNumber: st
     <form className="cart-checkout" onSubmit={submit}>
       <label className="field">
         {t('cart.address')}
-        <select className="select" value={deliveryAddressId} required onChange={(event) => setAddressId(event.target.value)}>
+        <select className="select" value={deliveryAddressId} required onChange={(event) => setAddressId(event.target.value)}><SelectValue />
           {addresses.data?.map((address) => (
             <option key={address.id} value={address.id}>
               {address.label} — {address.line1}, {address.city}
