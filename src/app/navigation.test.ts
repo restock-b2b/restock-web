@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UserProfile } from '../auth/context'
-import { canOpen, canShop, menu, navItem } from './navigation'
+import { awaitingApproval, canOpen, canShop, menu, navItem } from './navigation'
 
 function user(type: UserProfile['company']['type'], permissions: string[]): UserProfile {
   return { permissions, company: { type } } as UserProfile
@@ -40,5 +40,25 @@ describe('the menu per role', () => {
 
   it('gives the platform administrator the companies page only', () => {
     expect(tabs(user('platform', ['companies.approve', 'products.read']))).toEqual(['home', 'companies'])
+  })
+})
+
+describe('a company awaiting approval', () => {
+  const pendingShop = {
+    permissions: ['products.read', 'orders.create', 'orders.read.own', 'partners.request', 'users.manage', 'company.manage'],
+    company: { type: 'retailer', status: 'pending' },
+  } as UserProfile
+
+  it('keeps its settings but none of the trading tabs, which the API refuses until approval', () => {
+    expect(tabs(pendingShop)).toEqual(['home'])
+    expect(settings(pendingShop)).toEqual(['account', 'company', 'staff'])
+    expect(canShop(pendingShop)).toBe(false)
+    expect(awaitingApproval(pendingShop)).toBe(true)
+  })
+
+  it('gets the tabs back once active', () => {
+    const active = { ...pendingShop, company: { ...pendingShop.company, status: 'active' } } as UserProfile
+    expect(tabs(active)).toEqual(['home', 'catalog', 'cart', 'orders', 'partners', 'reports'])
+    expect(awaitingApproval(active)).toBe(false)
   })
 })

@@ -81,6 +81,16 @@ export const en: Messages = {
     submit: 'Sign in',
     subtitle: 'The B2B wholesale platform for distributors and shops',
   },
+  pending: {
+    title: 'Your company is awaiting approval',
+    text: '{{company}} is registered. A platform administrator checks the details and approves the company; then you can browse the catalog, place orders and request partnerships.',
+    meanwhile: 'Meanwhile you can fill in the company profile, logo and addresses.',
+    verifyEmail: 'Confirm your email address with the link we sent to {{email}}.',
+    companySettings: 'Company settings',
+    checkAgain: 'Check status',
+    checking: 'Checking…',
+    stillPending: 'The company is still awaiting approval. The status is also checked automatically every minute.',
+  },
   home: {
     greeting: 'Hello, {{name}}!',
     heroBadge: 'B2B wholesale purchasing',

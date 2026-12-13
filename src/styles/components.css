@@ -678,3 +678,19 @@ details summary { cursor: pointer; color: var(--color-primary); font-weight: 600
   .select option::checkmark { order: 1; flex-shrink: 0; margin-left: auto; color: var(--color-primary); }
   .select option:disabled { color: var(--color-text-faint); cursor: default; }
 }
+
+/* Home page of a company awaiting approval (app/PendingApproval.tsx). */
+.pending-approval .panel {
+  max-width: 640px;
+}
+.pending-approval h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}

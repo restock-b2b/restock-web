@@ -12,6 +12,7 @@ import { DisplayPreferences } from './DisplayPreferences'
 import { api } from '../api/client'
 import { unwrap } from '../api/problem'
 import { canShop, menu } from './navigation'
+import { useCompany } from '../settings/company'
 
 /** For the footer's copyright line. Read once: a session does not span New Year often enough to matter. */
 const year = new Date().getFullYear()
@@ -171,6 +172,12 @@ function NotificationBell() {
 }
 
 /** The user's name, opening a menu with the settings pages they may open and "sign out". */
+/** The company's logo, uploaded on the company page; a generic icon until there is one. */
+function UserAvatar() {
+  const logoUrl = useCompany().data?.logoUrl
+  return <span className="user-avatar">{logoUrl ? <img src={logoUrl} alt="" /> : <UserRound size={20} aria-hidden />}</span>
+}
+
 function UserMenu() {
   const user = useCurrentUser()
   const { signOut } = useAuth()
@@ -180,9 +187,7 @@ function UserMenu() {
     // Keyed by the address, so following a link from the menu closes it.
     <details className="user-menu" key={pathname}>
       <summary aria-label={t('shell.account')}>
-        <span className="user-avatar">
-          <UserRound size={20} aria-hidden />
-        </span>
+        <UserAvatar />
         <span className="user-name">
           <strong>
             {user.firstName} {user.lastName}

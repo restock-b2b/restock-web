@@ -9,6 +9,7 @@ import { useCurrentUser } from '../auth/context'
 import { Dialog, FormError, LoadState, PageHeader, StatusBadge } from '../components/ui'
 import { errorMessage } from '../i18n'
 import { fileBody } from '../lib/upload'
+import { useCompany } from './company'
 
 type Schemas = components['schemas']
 type Company = Schemas['CompanyProfile']
@@ -23,10 +24,7 @@ export function CompanyPage() {
   const user = useCurrentUser()
   const canManage = user.permissions.includes('company.manage')
   const buyer = user.company.type === 'retailer' || user.company.type === 'both'
-  const company = useQuery({
-    queryKey: ['company'],
-    queryFn: async () => unwrap(await api.GET('/api/v1/companies/me')),
-  })
+  const company = useCompany()
 
   if (company.isPending) return <LoadState />
   if (company.isError) return <LoadState failed />

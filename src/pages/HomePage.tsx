@@ -1,7 +1,8 @@
 import { ArrowRight, BadgeCheck, LayoutGrid, Info, Tag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { canShop } from '../app/navigation'
+import { awaitingApproval, canShop } from '../app/navigation'
+import { PendingApproval } from '../app/PendingApproval'
 import { useCurrentUser } from '../auth/context'
 import { ProductCard } from '../catalog/ProductCard'
 import { useCatalogCategories, useCatalogDistributors, useCatalogProducts, type CatalogDistributor } from '../catalog/queries'
@@ -18,6 +19,7 @@ import { localizedName } from '../lib/localized'
 export function HomePage() {
   const user = useCurrentUser()
   const { t } = useTranslation()
+  if (awaitingApproval(user)) return <PendingApproval />
   if (canShop(user)) return <ShopHome />
   if (user.company.type === 'platform') return <AdminDashboard />
   if (user.company.type === 'distributor') return <SellerDashboard />

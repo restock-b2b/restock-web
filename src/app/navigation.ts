@@ -69,10 +69,22 @@ export function navItem(key: NavItem['key']): NavItem {
   return item
 }
 
+/**
+ * Whether the user's company still awaits a platform administrator's approval. Its users can sign
+ * in and set up the account and company settings, but the API refuses trading (catalog, carts,
+ * orders, partnerships) with 403 `company.not_active` until then.
+ */
+export function awaitingApproval(user: UserProfile): boolean {
+  return user.company.status === 'pending'
+}
+
 /** Whether `user` may open the page. The API enforces the same rules; this only hides dead ends. */
 export function canOpen(user: UserProfile, item: NavItem): boolean {
   const required = typeof item.permission === 'string' ? [item.permission] : item.permission
   const permitted = required === undefined || required.some((permission) => user.permissions.includes(permission))
   const typeMatches = item.companyTypes === undefined || item.companyTypes.includes(user.company.type)
-  return permitted && typeMatches
+  // The menu tabs are the trading pages; a company awaiting approval keeps only its settings and
+  // the home page, which explains the wait instead (see PendingApproval).
+  const companyMayUse = !awaitingApproval(user) || (item.place ?? 'tabs') !== 'tabs' || item.key === 'home'
+  return permitted && typeMatches && companyMayUse
 }
