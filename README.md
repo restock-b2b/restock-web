@@ -47,8 +47,19 @@ It creates, through the API, so the data is valid by construction:
 - a registration waiting for the admin's approval.
 
 It is safe to run again: it reuses what exists and only adds what is missing. Waybills are issued
-only when the API runs the RS.ge simulator. All dates are the moment of the run, because the API
-sets them itself.
+only when the API runs the RS.ge simulator.
+
+The API stamps every step with the current time, so all seeded orders start on the day of the run.
+To spread them over the past three months (open orders in the last week, finished ones further
+back), run `scripts/spread-seed-dates.sql` against the API's database afterwards:
+
+```powershell
+Get-Content scripts/spread-seed-dates.sql | docker exec -i restock-postgres-1 psql -U postgres -d restock -v ON_ERROR_STOP=1
+```
+
+It moves the orders together with their status history, payments, waybills, notifications and audit
+entries, and recomputes due dates, so some unpaid orders become overdue. It only touches orders
+between companies with `.test` accounts, and running it again gives the same dates.
 
 Sign in as a shop (`shop@vake-market.test`, `shop@saburtalo-market.test`, `shop@batumi-fresh.test`)
 or a distributor (`sales@eurofoods.test`, `sales@kartli-beverages.test`, `sales@cleantech.test`,
@@ -125,7 +136,8 @@ src/
   i18n/       ka.ts (Georgian, the source of truth), en.ts (English), index.ts (setup, errorMessage)
   lib/        format.ts (money, quantities, dates), decimal.ts (exact sums), paging.ts, localized.ts
   styles/     base.css (design tokens), components, shell, catalog, home
-scripts/      seed-dev-data.mjs: demo data for development and test servers
+scripts/      seed-dev-data.mjs: demo data for development and test servers;
+              spread-seed-dates.sql: spreads the demo orders over three months
 ```
 
 - **Typed API calls.** `api.GET('/api/v1/orders', { params: { query: { page } } })` is checked

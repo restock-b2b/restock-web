@@ -173,7 +173,8 @@
   border-top: 1px solid var(--color-border);
   background: var(--color-page);
 }
-.cart-checkout { display: grid; grid-template-columns: 1fr 200px; gap: 14px; align-content: start; }
+/* The date column is as wide as its label, so the longer Georgian label stays on one line; the address takes the rest. */
+.cart-checkout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, max-content); gap: 14px; align-content: start; }
 .cart-checkout .cart-note { grid-column: 1 / -1; }
 .cart-checkout .button { justify-self: start; }
 textarea.input { padding: 10px 12px; resize: vertical; }
