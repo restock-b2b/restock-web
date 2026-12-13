@@ -17,7 +17,7 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 # Where nginx forwards /api and /health. The default fits a container on the API's compose
 # network, where the API is reachable as "api"; override it for any other setup.
-ENV API_UPSTREAM=http://api:8080
+ENV API_UPSTREAM=http://api:8080 STORAGE_UPSTREAM=http://rustfs:9000
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

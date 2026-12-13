@@ -1,0 +1,17 @@
+# Server: the web container behind the TLS proxy on the host, next to the API stack started with
+# restock_api's deploy/docker-compose.prod.yml.
+#
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --wait
+#
+# Not built here: it runs restock/web:deployed, the image GitHub Actions built for the deployed
+# commit, which restock_api's deploy/restock-deploy.sh pulls and tags.
+
+services:
+  web:
+    build: !reset null
+    image: restock/web:deployed
+    # The tag exists on this machine only.
+    pull_policy: never
+    ports: !override
+      # Loopback only: the TLS proxy on the host is the way in.
+      - "127.0.0.1:5080:8080"

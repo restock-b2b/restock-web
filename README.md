@@ -103,6 +103,10 @@ nginx, so its per-IP sign-in limit (10 a minute) is shared by everyone using tha
 server the API trusts the forwarded client address instead. Running on a server is described in
 the API repository's `deploy/README.md`.
 
+`.github/workflows/ci-cd.yml` lints, tests and builds every push and pull request. A push to
+`master` that passes is built into an image, pushed to GitHub's registry and deployed to the server,
+which runs it with `deploy/docker-compose.prod.yml` (the deployed image, loopback port only).
+
 | Command | Does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
