@@ -28,18 +28,40 @@ npm install                   # in this repository
 npm run dev                   # http://localhost:5173
 ```
 
-An empty development database shows an empty catalog. To fill it with sample data (three
-distributors with products, prices and stock, a category tree in both languages, and one shop
-partnered with all of them), run once, with the API's platform administrator:
+An empty development database shows an empty catalog. To fill it with demo data, run (with the
+API's platform administrator):
 
 ```powershell
 $env:RESTOCK_ADMIN_EMAIL = "…"; $env:RESTOCK_ADMIN_PASSWORD = "…"   # PLATFORM_ADMIN_* in ../restock_api/.env
 npm run seed
 ```
 
-Then sign in as `shop@vake-market.test` (the shop) or a distributor's `sales@….test`; the shared
-test password is in `scripts/seed-dev-data.mjs`. The script creates everything through the API,
-so the data is valid by construction. Never run it against a database with real data.
+It creates, through the API, so the data is valid by construction:
+
+- a category tree in Georgian and English;
+- four distributors with brands, about 35 products, price tiers, stock, a warehouse and an
+  invited colleague;
+- three shops with addresses and partnerships (one partnership left pending);
+- about 65 orders in every state (placed, confirmed, preparing, shipped, delivered, paid in full or
+  in part, rejected, cancelled), with payments, waybills and the notifications they trigger;
+- a registration waiting for the admin's approval.
+
+It is safe to run again: it reuses what exists and only adds what is missing. Waybills are issued
+only when the API runs the RS.ge simulator. All dates are the moment of the run, because the API
+sets them itself.
+
+Sign in as a shop (`shop@vake-market.test`, `shop@saburtalo-market.test`, `shop@batumi-fresh.test`)
+or a distributor (`sales@eurofoods.test`, `sales@kartli-beverages.test`, `sales@cleantech.test`,
+`sales@mtis-dairy.test`). Locally the shared test password is the default in
+`scripts/seed-dev-data.mjs`.
+
+On a shared test server, never production, the script also needs its own password for the seeded
+accounts and an explicit `--yes`, so a mistyped URL cannot seed the wrong server:
+
+```powershell
+$env:API_URL = "https://staging.…"; $env:RESTOCK_SEED_PASSWORD = "…"
+npm run seed -- --yes
+```
 
 The dev server forwards `/api` and `/health` to the API, so the browser sees one origin: no CORS,
 and the refresh-token cookie (`Path=/api`, `SameSite=Strict`) works as in production. To use the
@@ -75,7 +97,7 @@ deployment (stage 7).
 | `npm test` | Unit tests (Vitest) |
 | `npm run lint` | Lint (oxlint) |
 | `npm run api:types` | Regenerate `src/api/schema.ts` from the running API's OpenAPI document |
-| `npm run seed` | Fill an empty development API with sample data (see above) |
+| `npm run seed` | Fill a development or test API with demo data; safe to re-run (see above) |
 
 On Windows, run `npm test` from PowerShell or cmd, not Git Bash. Git Bash spells the drive `D:`
 instead of `d:`, so Vitest loads itself twice and every suite fails with "Cannot read
@@ -103,7 +125,7 @@ src/
   i18n/       ka.ts (Georgian, the source of truth), en.ts (English), index.ts (setup, errorMessage)
   lib/        format.ts (money, quantities, dates), decimal.ts (exact sums), paging.ts, localized.ts
   styles/     base.css (design tokens), components, shell, catalog, home
-scripts/      seed-dev-data.mjs: sample data for development
+scripts/      seed-dev-data.mjs: demo data for development and test servers
 ```
 
 - **Typed API calls.** `api.GET('/api/v1/orders', { params: { query: { page } } })` is checked
