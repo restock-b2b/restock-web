@@ -60,41 +60,42 @@
 
 /*
  * Dark theme: the same tokens with dark values (see src/theme/theme.ts for when it applies).
- * Surfaces step up in lightness instead of using shadows, which do not read on dark
- * backgrounds. The brand green turns lighter, so it keeps its contrast as text and as buttons,
- * which then carry dark text.
+ * The greys are neutral graphite with a faint cool cast, so the page does not read as green;
+ * the brand colour is a muted sage kept for accents (links, the active tab, primary buttons,
+ * selection). Surfaces step up in lightness instead of using shadows, which do not read on dark
+ * backgrounds; the soft and border variants are the accent mixed into the card surface.
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-primary: #5bb88a;
-  --color-primary-hover: #74c89d;
-  --color-primary-soft: #1b2e25;
-  --color-primary-border: #2f5a45;
-  --gradient-primary: linear-gradient(120deg, #1c4332 0%, #2a6047 100%);
-  --color-on-primary: #0d1712;
+  --color-primary: #7dbf9c;
+  --color-primary-hover: #97cfb2;
+  --color-primary-soft: #222927;
+  --color-primary-border: #34443e;
+  --gradient-primary: linear-gradient(120deg, #1b1d21 0%, #1f2a26 100%);
+  --color-on-primary: #0f1714;
 
-  --color-text: #e4ebe7;
-  --color-text-muted: #a3afa8;
-  --color-text-faint: #76827b;
-  --color-border: #2a332e;
-  --color-surface: #18201c;
-  --color-page: #101512;
-  --color-row-hover: #1d2621;
-  --color-overlay: rgb(0 0 0 / 60%);
-  --color-glass: rgb(24 32 28 / 92%);
+  --color-text: #ececee;
+  --color-text-muted: #a2a4aa;
+  --color-text-faint: #707279;
+  --color-border: #2a2c31;
+  --color-surface: #18191c;
+  --color-page: #0f1012;
+  --color-row-hover: #1f2024;
+  --color-overlay: rgb(0 0 0 / 65%);
+  --color-glass: rgb(24 25 28 / 92%);
 
-  --color-danger: #f07a7a;
-  --color-danger-soft: #3a1f1f;
-  --color-danger-border: #5c2c2c;
-  --color-warning: #e8a64a;
-  --color-warning-soft: #3a2c16;
-  --color-info: #8db4ec;
-  --color-info-soft: #1c2a3d;
-  --color-success: #5bb88a;
+  --color-danger: #ef8080;
+  --color-danger-soft: #2c1b1d;
+  --color-danger-border: #4f2a2d;
+  --color-warning: #e2a957;
+  --color-warning-soft: #2b2418;
+  --color-info: #93b6e8;
+  --color-info-soft: #1b222e;
+  --color-success: #7dbf9c;
 
-  --shadow-card: 0 0 0 1px rgb(255 255 255 / 2%);
-  --shadow-raised: 0 12px 32px rgb(0 0 0 / 50%);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 3%);
+  --shadow-raised: 0 16px 40px rgb(0 0 0 / 55%);
 }
 
 * { box-sizing: border-box; }
