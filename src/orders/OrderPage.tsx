@@ -8,8 +8,9 @@ import { ApiError, unwrap } from '../api/problem'
 import type { components } from '../api/schema'
 import { useCurrentUser } from '../auth/context'
 import { Dialog, FormError, LoadState, PageHeader, StatusBadge } from '../components/ui'
-import { formatDateTime, formatMoney, formatQuantity, formatUnitPrice } from '../lib/format'
+import { formatDate, formatDateTime, formatMoney, formatQuantity, formatUnitPrice } from '../lib/format'
 import { orderStatusTone, paymentStatusTone } from './status'
+import { columnLabels } from '../lib/columnLabels'
 
 type Schemas = components['schemas']
 type Order = Schemas['OrderDetail']
@@ -100,7 +101,7 @@ function Lines({ order }: { order: Order }) {
   const { t } = useTranslation()
   return (
     <section className="card table-card">
-      <table className="table">
+      <table className="table" ref={columnLabels}>
         <caption className="visually-hidden">{t('orderPage.lines')}</caption>
         <thead>
           <tr>
@@ -179,7 +180,7 @@ function Facts({ order }: { order: Order }) {
         {order.requestedDeliveryDate && (
           <>
             <dt>{t('orderPage.requestedDate')}</dt>
-            <dd>{order.requestedDeliveryDate}</dd>
+            <dd>{formatDate(order.requestedDeliveryDate)}</dd>
           </>
         )}
         {order.warehouse && (
@@ -194,7 +195,7 @@ function Facts({ order }: { order: Order }) {
           <>
             <dt>{t('orderPage.dueDate')}</dt>
             <dd>
-              {order.dueDate} {order.isOverdue && <StatusBadge tone="red">{t('orderPage.overdue')}</StatusBadge>}
+              {formatDate(order.dueDate)} {order.isOverdue && <StatusBadge tone="red">{t('orderPage.overdue')}</StatusBadge>}
             </dd>
           </>
         )}

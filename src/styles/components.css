@@ -262,16 +262,33 @@
 .form-error ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.9rem; }
 .form-success { padding: 12px 14px; border-radius: var(--radius-md); background: var(--color-primary-soft); color: var(--color-primary); }
 
-.panel { padding: 22px 24px; }
+.panel {
+  padding: 22px 24px;
+  /* Lets what is inside adapt to the card's own width, not the screen's: the same panel is wide in
+     one layout and a narrow side column in another (see .facts). */
+  container-type: inline-size;
+}
 .panel h2 { font-size: 1.1rem; margin-bottom: 14px; }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0; }
+/* Labels take their natural width but at most 45%, so a long Georgian label wraps instead of
+   squeezing its value to a letter per line. */
+.facts { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 8px 20px; margin: 0; }
 .facts dt { color: var(--color-text-muted); }
-.facts dd { margin: 0; }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: break-word; }
+/* In a narrow card (a phone, or the side column of the order page on a tablet) each label sits
+   above its value, which then gets the full width. The product page's price quote keeps its short
+   labels beside the figures. */
+@container (max-width: 440px) {
+  .facts:not(.quote .facts) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .facts:not(.quote .facts) dt { font-size: 0.8rem; }
+  .facts:not(.quote .facts) dd + dt { margin-top: 10px; }
+}
 .two-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
-.stack { display: grid; gap: 24px; align-content: start; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
 
+/* A plain 1fr column would grow to fit a wide table and push the page sideways; minmax(0, 1fr)
+   keeps it at the screen width, so the table scrolls inside its card instead. */
 @media (max-width: 900px) {
-  .two-columns, .form-grid { grid-template-columns: 1fr; }
+  .two-columns, .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .muted { color: var(--color-text-muted); }
@@ -286,7 +303,13 @@
 .inline-form { display: grid; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--color-border); }
 .inline-form .button { justify-self: start; }
 .plain-list strong svg { vertical-align: -2px; color: var(--color-primary); }
-.two-columns.reverse { grid-template-columns: minmax(240px, 1fr) minmax(0, 2.5fr); }
+/* Variants of .two-columns from 901px up; below that every variant is one column (see above). */
+@media (min-width: 901px) {
+  /* A narrow list beside a wide editor (price lists). */
+  .two-columns.reverse { grid-template-columns: minmax(240px, 1fr) minmax(0, 2.5fr); }
+  /* A wide main column with a narrow side panel (inventory and its warehouses). */
+  .two-columns.main-wide { grid-template-columns: minmax(0, 1fr) 300px; }
+}
 .choice-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .choice-list button {
   display: grid;
@@ -309,7 +332,14 @@
 .field { align-content: start; }
 .panel { overflow-x: auto; }
 .notification-list { margin: 0; padding: 0; list-style: none; }
-.notification-list li { display: flex; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--color-border); }
+.notification-list li { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--color-border); }
+.notification-list li > div:first-child { min-width: 0; overflow-wrap: break-word; }
+.notification-actions { display: flex; flex-shrink: 0; gap: 2px; }
+/* The open arrow covers the whole notification, so a tap anywhere opens it; the mark-read tick
+   sits above that cover so it can still be pressed on its own. */
+.notification-open::after { content: ''; position: absolute; inset: 0; }
+.notification-actions button { position: relative; z-index: 1; }
+.notification-list li:has(.notification-open):hover { background: var(--color-row-hover); }
 .notification-list li:last-child { border-bottom: 0; }
 .notification-list li.unread { background: var(--color-primary-soft); }
 .notification-list li.unread strong::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--color-primary); }
@@ -343,11 +373,26 @@ details summary { cursor: pointer; color: var(--color-primary); font-weight: 600
 .kpi-link { color: inherit; text-decoration: none; }
 .kpi-link .kpi { transition: border-color 0.15s; }
 .kpi-link:hover .kpi { border-color: var(--color-primary-border); }
-.bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 200px; padding-top: 8px; overflow-x: auto; }
-.bar-column { display: grid; grid-template-rows: 1fr auto; flex: 1; min-width: 18px; height: 100%; gap: 6px; }
+/* The bars share the card's width (no sideways scrolling); the chart thins out its labels to fit. */
+.bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 200px; padding-top: 8px; }
+.bar-column { display: grid; grid-template-rows: 1fr auto; flex: 1; min-width: 0; height: 100%; gap: 6px; }
 .bar-column .bar { align-self: end; display: block; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--color-primary); }
 .bar-column:hover .bar { background: var(--color-primary-hover); }
-.bar-column small { color: var(--color-text-faint); font-size: 0.7rem; text-align: center; white-space: nowrap; }
+.bar-column small { min-height: 1.2em; color: var(--color-text-faint); font-size: 0.7rem; text-align: center; white-space: nowrap; overflow: visible; }
+
+/* A date filter: its name above the field, so From and To line up however long the words are. */
+.date-field { display: grid; gap: 4px; }
+.date-field span { color: var(--color-text-muted); font-size: 0.8rem; }
+.date-field .input { width: auto; min-width: 0; }
+.report-filters { align-items: flex-end; }
+
+@media (max-width: 640px) {
+  .bar-chart { gap: 2px; height: 160px; }
+  /* From and To side by side, the other choices across the full width under them. */
+  .report-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 10px; }
+  .report-filters .select { grid-column: 1 / -1; }
+  .report-filters .date-field .input { width: 100%; }
+}
 .total-row td { background: var(--color-page); font-weight: 700; }
 .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
 .image-grid li { position: relative; aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; background: var(--color-page); }
@@ -355,14 +400,193 @@ details summary { cursor: pointer; color: var(--color-primary); font-weight: 600
 .image-grid .status { position: absolute; left: 6px; bottom: 6px; }
 .image-grid .icon-button { position: absolute; top: 4px; right: 4px; background: var(--color-glass); }
 
-/* Phones: data tables keep a readable width and scroll sideways inside their card. */
 @media (max-width: 640px) {
-  .table-card .table { min-width: 560px; }
-  .table th, .table td { padding: 10px 12px; }
-  .order-totals { grid-template-columns: 1fr; }
+  .order-totals { grid-template-columns: minmax(0, 1fr); }
   .page-header { margin-bottom: 16px; }
   .toolbar .input, .toolbar .select { min-width: 0; flex: 1 1 160px; }
   .dialog form, .dialog .dialog-body { padding: 16px; }
 }
 .input[readonly] { background: var(--color-page); color: var(--color-text-muted); }
 .profile-facts { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+
+/*
+ * Phones: rows of cards on the home page (categories, products and distributors) become one row
+ * that is swiped sideways, instead of a column several screens long. The row runs
+ * to the screen edges and the next card peeks in, which shows that there is more; cards snap into
+ * place. The catalog keeps its two-column grid, where browsing everything is the point.
+ */
+@media (max-width: 640px) {
+  .home .category-grid,
+  .home .product-grid,
+  .home .distributor-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    /* Edge to edge: cancels the container's 16px padding; the vertical padding leaves room for
+       hover lifts and focus rings, which the scrolling box would otherwise clip. */
+    margin-inline: -16px;
+    padding: 4px 16px 8px;
+  }
+  .home .category-grid::-webkit-scrollbar,
+  .home .product-grid::-webkit-scrollbar,
+  .home .distributor-grid::-webkit-scrollbar { display: none; }
+  .home .category-grid > *,
+  .home .product-grid > *,
+  .home .distributor-grid > * { scroll-snap-align: start; }
+
+  .home .category-grid { grid-auto-columns: 44%; }
+  .home .product-grid { grid-auto-columns: 62%; }
+  .home .distributor-grid { grid-auto-columns: 72%; }
+}
+
+/*
+ * Phones: the figures (dashboards, reports) become one card listing them as rows, the name on the
+ * left and the value on the right, so every figure is in view at once and none is cut off.
+ */
+@media (max-width: 640px) {
+  .kpi-grid {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .kpi-grid > * + * { border-top: 1px solid var(--color-border); }
+  .kpi-grid .kpi {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .kpi span { grid-column: 1; }
+  .kpi strong { grid-column: 2; grid-row: 1; font-size: 1.15rem; text-align: right; }
+  /* With a note under the name ("overdue: …"), the value stays centred beside both lines. */
+  .kpi:has(small) strong { grid-row: 1 / span 2; }
+  .kpi small { grid-column: 1; font-size: 0.78rem; }
+  .kpi-link:hover .kpi { background: var(--color-row-hover); }
+}
+
+/*
+ * Phones: tables as cards. Each row becomes a small card: the first cell (the order number, the
+ * product, the company) as its title across the top, then the other cells side by side, each
+ * under its column's name, which columnLabels (src/lib/columnLabels.ts) copies from the header
+ * into data-label. Cells without a label (row actions) take the full width. Nothing scrolls
+ * sideways, and a row is read at a glance instead of being swiped through.
+ */
+@media (max-width: 640px) {
+  .table-card { overflow-x: visible; }
+  .table, .table tbody { display: block; }
+  /* The header stays for screen readers; the labels show its text on each card. */
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .table tr {
+    position: relative;
+    /* The values flow and wrap: each takes the width it needs, so a short row fits three or four
+       to a line and a long Georgian status moves to the next line rather than breaking mid-word. */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .table tbody tr:last-child { border-bottom: 0; }
+  .table td { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 0; border: 0; text-align: left; overflow-wrap: break-word; }
+  .table .number { text-align: left; }
+  .table tbody tr:hover td { background: none; }
+  .table tbody tr:hover { background: var(--color-row-hover); }
+  .table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .table td:first-child { flex-basis: 100%; font-weight: 600; }
+  .table td:first-child::before { content: none; }
+  /* Only in tables with a header: in one without (the dashboard's recent orders) no cell has a label. */
+  .table:has(> thead) td:not([data-label]) { flex-basis: 100%; }
+  /* Tables without a header (partnerships, the dashboard's recent orders) have no labels to
+     stack above the values, so their cells line up on the middle instead. */
+  .table:not(:has(> thead)) tr { align-items: center; gap: 6px 14px; }
+  .table td:empty { display: none; }
+  .table .total-row { background: var(--color-page); }
+  /* A link marked row-link opens its row from anywhere on the card, a bigger target for a thumb. */
+  .table .row-link::after { content: ''; position: absolute; inset: 0; }
+  .json { max-width: 100%; }
+}
+
+/* The date field (components/DateField.tsx): an input-like button and its calendar. */
+.date-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 150px;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.date-trigger svg { flex-shrink: 0; color: var(--color-text-muted); }
+.date-trigger:hover svg, .date-trigger[aria-expanded='true'] svg { color: var(--color-primary); }
+.date-trigger[aria-expanded='true'] { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.date-placeholder { color: var(--color-text-faint); font-weight: 400; }
+.date-popover {
+  position: fixed;
+  z-index: 60;
+  width: 296px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+}
+.date-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.date-popover-head strong { font-size: 0.95rem; }
+.date-popover-head .icon-button:disabled { opacity: 0.35; cursor: default; }
+.date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.date-weekday { padding: 4px 0 6px; color: var(--color-text-muted); font-size: 0.72rem; font-weight: 600; text-align: center; }
+.date-day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.date-day:hover:not(:disabled) { background: var(--color-primary-soft); color: var(--color-primary); }
+.date-day:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.date-today { font-weight: 700; box-shadow: inset 0 0 0 1px var(--color-primary-border); }
+.date-day[aria-pressed='true'], .date-day[aria-pressed='true']:hover { background: var(--color-primary); color: var(--color-on-primary); box-shadow: none; }
+.date-day:disabled { color: var(--color-text-faint); opacity: 0.45; cursor: default; }
+.date-popover-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-border); }
+.date-popover-foot button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.date-popover-foot button:hover:not(:disabled) { background: var(--color-primary-soft); }
+.date-popover-foot button:disabled { color: var(--color-text-faint); cursor: default; }

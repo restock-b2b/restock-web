@@ -157,6 +157,8 @@
 @media (max-width: 900px) {
   .header .container { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
   .header-search { order: 3; flex-basis: 100%; max-width: none; }
+  /* With the search on its own line, the cart, bell and account go back to the right edge. */
+  .header-search + .header-actions { margin-left: auto; }
   .user-name, .cart-summary-text { display: none; }
 }
 .user-menu-panel a { display: block; padding: 8px 10px; border-radius: var(--radius-sm); color: var(--color-text); text-decoration: none; }

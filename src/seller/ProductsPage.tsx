@@ -10,6 +10,7 @@ import { errorMessage, type Language } from '../i18n'
 import { formatQuantity } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { localizedName } from '../lib/localized'
+import { columnLabels } from '../lib/columnLabels'
 
 const pageSize = 25
 
@@ -74,7 +75,7 @@ export function ProductsPage() {
       ) : (
         <>
           <div className="card table-card">
-            <table className="table">
+            <table className="table" ref={columnLabels}>
               <thead>
                 <tr>
                   <th>{t('products.columns.product')}</th>

@@ -9,6 +9,7 @@ import { useCurrentUser } from '../auth/context'
 import { Dialog, FormError, LoadState, PageHeader, Pagination, StatusBadge } from '../components/ui'
 import { formatQuantity } from '../lib/format'
 import { useListParams } from '../lib/listParams'
+import { columnLabels } from '../lib/columnLabels'
 
 type StockRow = components['schemas']['StockRow']
 
@@ -93,7 +94,7 @@ export function InventoryPage() {
           ) : (
             <>
               <div className="card table-card">
-                <table className="table">
+                <table className="table" ref={columnLabels}>
                   <thead>
                     <tr>
                       <th>{t('inventory.columns.product')}</th>

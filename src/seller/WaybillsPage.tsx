@@ -8,6 +8,7 @@ import { LoadState, PageHeader, Pagination, StatusBadge, type Tone } from '../co
 import { errorMessage } from '../i18n'
 import { formatDateTime } from '../lib/format'
 import { useListParams } from '../lib/listParams'
+import { columnLabels } from '../lib/columnLabels'
 
 type Schemas = components['schemas']
 type WaybillStatus = Schemas['WaybillStatus']
@@ -94,7 +95,7 @@ export function WaybillsPage() {
       ) : (
         <>
           <div className="card table-card">
-            <table className="table">
+            <table className="table" ref={columnLabels}>
               <thead>
                 <tr>
                   <th>{t('waybills.columns.number')}</th>

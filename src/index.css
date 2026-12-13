@@ -12,10 +12,3 @@
 
 /* The greeting that stands in for the distributor and administrator dashboards. */
 .data-page h1 { margin-bottom: 8px; font-size: 1.7rem; font-weight: 800; }
-
-/* A wide main column with a narrow side panel (inventory and its warehouses). */
-.two-columns.main-wide { grid-template-columns: minmax(0, 1fr) 300px; }
-
-@media (max-width: 900px) {
-  .two-columns.reverse, .two-columns.main-wide { grid-template-columns: 1fr; }
-}

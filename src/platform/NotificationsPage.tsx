@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCheck } from 'lucide-react'
+import { Check, CheckCheck, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api } from '../api/client'
@@ -9,7 +9,11 @@ import { formatDateTime } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { notificationLink } from './notificationLink'
 
-/** The user's notifications, newest first. Opening one marks it read. */
+/**
+ * The user's notifications, newest first. A notification about something (an order, a partnership)
+ * opens it when tapped anywhere, which also marks it read; the row's actions are icons, so they fit
+ * beside the text on a phone.
+ */
 export function NotificationsPage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -66,16 +70,28 @@ export function NotificationsPage() {
                     {n.body && <p>{n.body}</p>}
                     <small>{formatDateTime(n.createdAt)}</small>
                   </div>
-                  <div className="row-actions">
-                    {link && (
-                      <Link to={link} className="button button-secondary button-small" onClick={() => !n.isRead && markRead.mutate(n.id)}>
-                        {t('notifications.open')}
-                      </Link>
-                    )}
+                  <div className="notification-actions">
                     {!n.isRead && (
-                      <button type="button" className="button button-secondary button-small" onClick={() => markRead.mutate(n.id)}>
-                        {t('notifications.markRead')}
+                      <button
+                        type="button"
+                        className="icon-button icon-button-plain"
+                        aria-label={t('notifications.markRead')}
+                        title={t('notifications.markRead')}
+                        onClick={() => markRead.mutate(n.id)}
+                      >
+                        <Check size={18} aria-hidden />
                       </button>
+                    )}
+                    {link && (
+                      <Link
+                        to={link}
+                        className="icon-button icon-button-plain notification-open"
+                        aria-label={t('notifications.open')}
+                        title={t('notifications.open')}
+                        onClick={() => !n.isRead && markRead.mutate(n.id)}
+                      >
+                        <ChevronRight size={18} aria-hidden />
+                      </Link>
                     )}
                   </div>
                 </li>

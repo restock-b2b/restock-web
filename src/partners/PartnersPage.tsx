@@ -9,6 +9,7 @@ import { useCurrentUser } from '../auth/context'
 import { Dialog, FormError, LoadState, PageHeader, StatusBadge, type Tone } from '../components/ui'
 import { formatDateTime, formatMoney, formatQuantity } from '../lib/format'
 import { useListParams } from '../lib/listParams'
+import { columnLabels } from '../lib/columnLabels'
 
 type Schemas = components['schemas']
 type Partnership = Schemas['PartnershipDto']
@@ -84,7 +85,7 @@ function BuyerView() {
         ) : partnerships.data?.items.length === 0 ? (
           <p className="empty-state">{t('partners.none')}</p>
         ) : (
-          <table className="table">
+          <table className="table" ref={columnLabels}>
             <tbody>
               {partnerships.data?.items.map((p) => (
                 <tr key={p.id}>
@@ -209,7 +210,7 @@ function SellerView() {
         {requests.length === 0 ? (
           <p className="empty-state">{t('partners.noRequests')}</p>
         ) : (
-          <table className="table">
+          <table className="table" ref={columnLabels}>
             <tbody>
               {requests.map((p) => (
                 <tr key={p.id}>
@@ -242,7 +243,7 @@ function SellerView() {
         {partners.length === 0 ? (
           <p className="empty-state">{t('partners.none')}</p>
         ) : (
-          <table className="table">
+          <table className="table" ref={columnLabels}>
             <tbody>
               {partners.map((p) => (
                 <tr key={p.id}>

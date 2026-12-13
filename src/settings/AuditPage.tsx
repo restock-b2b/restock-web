@@ -6,6 +6,7 @@ import { LoadState, PageHeader, Pagination } from '../components/ui'
 import { formatDateTime } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { ka } from '../i18n/ka'
+import { columnLabels } from '../lib/columnLabels'
 
 /**
  * Record types the API audits (the second argument of every `db.Audit(...)` call), offered as a
@@ -53,7 +54,7 @@ export function AuditPage() {
       ) : (
         <>
           <div className="card table-card">
-            <table className="table">
+            <table className="table" ref={columnLabels}>
               <thead>
                 <tr>
                   <th>{t('audit.columns.when')}</th>

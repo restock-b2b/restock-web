@@ -10,6 +10,7 @@ import { sumDecimals } from '../lib/decimal'
 import { addDays, formatDateTime, formatMoney, todayInTbilisi } from '../lib/format'
 import { orderStatusTone } from '../orders/status'
 import { Kpi } from './ReportsPage'
+import { columnLabels } from '../lib/columnLabels'
 
 /**
  * A distributor's home: what needs doing (orders to confirm, partnership requests, low stock) and
@@ -92,12 +93,12 @@ export function SellerDashboard() {
               <ArrowRight size={16} aria-hidden />
             </Link>
           </header>
-          <table className="table">
+          <table className="table" ref={columnLabels}>
             <tbody>
               {recent.data?.items.map((order) => (
                 <tr key={order.id}>
                   <td>
-                    <Link to={`/orders/${order.id}`}>{order.orderNumber}</Link>
+                    <Link className="row-link" to={`/orders/${order.id}`}>{order.orderNumber}</Link>
                     <small>{formatDateTime(order.placedAt)}</small>
                   </td>
                   <td>{order.retailer.name}</td>

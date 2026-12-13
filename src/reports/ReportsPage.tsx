@@ -8,6 +8,8 @@ import { LoadState, PageHeader } from '../components/ui'
 import { addDays, formatMoney, formatQuantity, todayInTbilisi } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { periodsBetween } from './periods'
+import { columnLabels } from '../lib/columnLabels'
+import { DateField } from '../components/DateField'
 
 type SalesSummary = components['schemas']['SalesSummary']
 
@@ -42,20 +44,20 @@ export function ReportsPage() {
   return (
     <section>
       <PageHeader title={t('reports.title')} />
-      <div className="toolbar">
+      <div className="toolbar report-filters">
         {user.company.type === 'both' && (
           <select className="select" aria-label={t('reports.title')} value={query.role} onChange={(e) => setFilters({ role: e.target.value })}>
             <option value="seller">{t('reports.sales')}</option>
             <option value="buyer">{t('reports.purchases')}</option>
           </select>
         )}
-        <label className="check">
-          {t('reports.from')}
-          <input className="input" type="date" max={query.to} value={query.from} onChange={(e) => setFilters({ from: e.target.value })} />
+        <label className="date-field">
+          <span>{t('reports.from')}</span>
+          <DateField max={query.to} value={query.from} onChange={(from) => setFilters({ from })} />
         </label>
-        <label className="check">
-          {t('reports.to')}
-          <input className="input" type="date" min={query.from} max={today} value={query.to} onChange={(e) => setFilters({ to: e.target.value })} />
+        <label className="date-field">
+          <span>{t('reports.to')}</span>
+          <DateField min={query.from} max={today} value={query.to} onChange={(to) => setFilters({ to })} />
         </label>
         <select className="select" aria-label={t('reports.byDay')} value={query.groupBy} onChange={(e) => setFilters({ by: e.target.value })}>
           <option value="day">{t('reports.byDay')}</option>
@@ -80,7 +82,7 @@ export function ReportsPage() {
               <header className="cart-head">
                 <h2>{t('reports.topProducts')}</h2>
               </header>
-              <table className="table">
+              <table className="table" ref={columnLabels}>
                 <thead>
                   <tr>
                     <th>{t('cart.columns.product')}</th>
@@ -136,29 +138,36 @@ function Chart({ summary, groupBy }: { summary: SalesSummary; groupBy: 'day' | '
     (period) => byPeriod.get(period) ?? { period, orders: 0, net: '0', vat: '0', gross: '0' },
   )
   const max = Math.max(...bars.map((p) => Number(p.gross)), 0) || 1
+  // At most twelve labels (every month of a year, every third day of a month), so they stay legible
+  // when the bars are narrow on a phone. Counted from the end, so the latest period is always labelled.
+  const labelEvery = Math.max(1, Math.ceil(bars.length / 12))
   return (
     <section className="card panel">
       <h2>{t('reports.chartLabel')}</h2>
       <div className="bar-chart" aria-hidden>
-        {bars.map((p) => (
+        {bars.map((p, i) => (
           <div key={p.period} className="bar-column" title={`${p.period}: ${formatMoney(p.gross)} · ${p.orders}`}>
             <span className="bar" style={{ height: `${(Number(p.gross) / max) * 100}%` }} />
-            <small>{groupBy === 'day' ? p.period.slice(8) : p.period.slice(2)}</small>
+            <small>{(bars.length - 1 - i) % labelEvery === 0 ? (groupBy === 'day' ? p.period.slice(8) : p.period.slice(2)) : ''}</small>
           </div>
         ))}
       </div>
-      <table className="visually-hidden">
-        <caption>{t('reports.chartLabel')}</caption>
-        <tbody>
-          {summary.points.map((p) => (
-            <tr key={p.period}>
-              <th>{p.period}</th>
-              <td>{formatMoney(p.gross)}</td>
-              <td>{p.orders}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* The wrapper hides the table: a table ignores the 1px width of .visually-hidden itself and
+          would widen the page on phones. */}
+      <div className="visually-hidden">
+        <table>
+          <caption>{t('reports.chartLabel')}</caption>
+          <tbody>
+            {summary.points.map((p) => (
+              <tr key={p.period}>
+                <th>{p.period}</th>
+                <td>{formatMoney(p.gross)}</td>
+                <td>{p.orders}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }
@@ -180,7 +189,7 @@ function ReceivablesTable() {
           <p className="muted">{t('reports.receivablesHint')}</p>
         </div>
       </header>
-      <table className="table">
+      <table className="table" ref={columnLabels}>
         <thead>
           <tr>
             <th>{t('reports.customer')}</th>

@@ -710,6 +710,17 @@ export const ka = {
     suspended: 'შეჩერებული',
     rejected: 'უარყოფილი',
   } satisfies Record<Schemas['CompanyStatus'], string>,
+  datePicker: {
+    choose: 'აირჩიეთ თარიღი',
+    today: 'დღეს',
+    clear: 'გასუფთავება',
+    previousMonth: 'წინა თვე',
+    nextMonth: 'შემდეგი თვე',
+    // Comma-separated, January first; weekdays from Monday. Written out because browsers without
+    // Georgian locale data would otherwise show English names.
+    months: 'იანვარი,თებერვალი,მარტი,აპრილი,მაისი,ივნისი,ივლისი,აგვისტო,სექტემბერი,ოქტომბერი,ნოემბერი,დეკემბერი',
+    weekdays: 'ორშ,სამ,ოთხ,ხუთ,პარ,შაბ,კვ',
+  },
   orderStatus: {
     draft: 'მონახაზი',
     placed: 'განთავსებული',

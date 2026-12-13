@@ -11,6 +11,7 @@ import { errorMessage } from '../i18n'
 import { ka } from '../i18n/ka'
 import { useRoleName } from './roles'
 import { formatDateTime } from '../lib/format'
+import { columnLabels } from '../lib/columnLabels'
 
 type Staff = components['schemas']['StaffMember']
 type Role = components['schemas']['RoleInfo']
@@ -70,7 +71,7 @@ export function StaffPage() {
         <LoadState failed />
       ) : (
         <div className="card table-card">
-          <table className="table">
+          <table className="table" ref={columnLabels}>
             <thead>
               <tr>
                 <th>{t('staff.columns.person')}</th>

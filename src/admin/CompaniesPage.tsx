@@ -8,6 +8,7 @@ import { Dialog, FormError, LoadState, PageHeader, Pagination, StatusBadge, type
 import { errorMessage } from '../i18n'
 import { formatDateTime } from '../lib/format'
 import { useListParams } from '../lib/listParams'
+import { columnLabels } from '../lib/columnLabels'
 
 type Schemas = components['schemas']
 type Company = Schemas['CompanyAdminRow']
@@ -113,7 +114,7 @@ export function CompaniesPage() {
       ) : (
         <>
           <div className="card table-card">
-            <table className="table">
+            <table className="table" ref={columnLabels}>
               <thead>
                 <tr>
                   <th>{t('companies.columns.company')}</th>

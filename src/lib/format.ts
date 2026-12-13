@@ -7,8 +7,8 @@ import { currentLocale } from '../i18n'
  * in JSON. Format them for display only; never do arithmetic on the converted numbers. Totals,
  * discounts and VAT are always computed by the API.
  *
- * Every function takes an optional BCP 47 locale (tests pass one); by default it follows the
- * language the user picked. Components re-render on a language change through `useTranslation`.
+ * The number functions take an optional BCP 47 locale (tests pass one); by default it follows the
+ * language the user picked. Dates have one form in both languages (see formatDateTime). Components re-render on a language change through `useTranslation`.
  */
 
 const cache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>()
@@ -45,14 +45,41 @@ export function formatQuantity(value: string | null | undefined, locale = curren
   return formatNumber(value, cached(`quantity:${locale}`, () => new Intl.NumberFormat(locale, { maximumFractionDigits: 3 })))
 }
 
-/** An ISO timestamp from the API, in Georgian time (Asia/Tbilisi) whatever the language. */
-export function formatDateTime(value: string | null | undefined, locale = currentLocale()): string {
+/**
+ * An ISO timestamp from the API as "13.12.2026 12:38": the date day-first with dots, then the
+ * 24-hour time, in Georgian time (Asia/Tbilisi) whatever the browser's zone. Short enough for list
+ * rows on phones.
+ *
+ * The same in both languages: day-first with dots is how dates are written in Georgia, and the
+ * numbers are assembled here rather than left to the locale, because browsers without Georgian
+ * locale data (Chrome among them) fall back to US month-first dates with AM/PM.
+ */
+export function formatDateTime(value: string | null | undefined): string {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  const formatter = cached(`datetime:${locale}`, () =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tbilisi' }))
-  return formatter.format(date)
+  const d = tbilisiParts(date)
+  return `${d.day}.${d.month}.${d.year} ${d.hour}:${d.minute}`
+}
+
+/**
+ * A calendar date from the API (`YYYY-MM-DD`, such as a due date) as "19.12.2026", matching
+ * {@link formatDateTime}. Read from the string itself: a date has no time zone to convert.
+ */
+export function formatDate(value: string | null | undefined): string {
+  const match = value ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : ''
+}
+
+/** The calendar and clock fields of an instant in Georgian time, zero-padded. */
+function tbilisiParts(date: Date): Record<'year' | 'month' | 'day' | 'hour' | 'minute', string> {
+  const formatter = cached('datetime:parts', () =>
+    new Intl.DateTimeFormat('en-GB', {
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tbilisi',
+    }))
+  const parts = formatter.formatToParts(date)
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? ''
+  return { year: part('year'), month: part('month'), day: part('day'), hour: part('hour'), minute: part('minute') }
 }
 
 function formatNumber(value: string | null | undefined, formatter: Intl.NumberFormat): string {

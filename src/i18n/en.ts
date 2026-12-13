@@ -702,6 +702,15 @@ export const en: Messages = {
     suspended: 'Suspended',
     rejected: 'Rejected',
   },
+  datePicker: {
+    choose: 'Choose a date',
+    today: 'Today',
+    clear: 'Clear',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    months: 'January,February,March,April,May,June,July,August,September,October,November,December',
+    weekdays: 'Mo,Tu,We,Th,Fr,Sa,Su',
+  },
   orderStatus: {
     draft: 'Draft',
     placed: 'Placed',

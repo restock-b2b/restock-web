@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, formatDateTime, formatMoney, formatQuantity, formatUnitPrice, todayInTbilisi } from './format'
+import { addDays, formatDate, formatDateTime, formatMoney, formatQuantity, formatUnitPrice, todayInTbilisi } from './format'
 
 // Intl output uses non-breaking spaces as group and currency separators; compare on plain spaces.
 const plain = (text: string) => text.replace(/\s/g, ' ')
@@ -33,14 +33,28 @@ describe('formatQuantity', () => {
 })
 
 describe('formatDateTime', () => {
-  it('shows timestamps in Georgian time (UTC+4) in either language', () => {
-    expect(formatDateTime('2026-11-15T20:30:00Z', 'ka-GE')).toContain('00:30')
-    expect(formatDateTime('2026-11-15T20:30:00Z', 'en-GB')).toContain('00:30')
+  it('shows the date day-first and the 24-hour time, in Georgian time (UTC+4)', () => {
+    expect(formatDateTime('2026-03-05T10:07:00Z')).toBe('05.03.2026 14:07')
+    // 20:30 UTC on 15 November is already the 16th in Tbilisi.
+    expect(formatDateTime('2026-11-15T20:30:00Z')).toBe('16.11.2026 00:30')
+    // And 22:00 UTC on 31 December is already the next year.
+    expect(formatDateTime('2025-12-31T22:00:00Z')).toBe('01.01.2026 02:00')
   })
 
   it('returns an empty string for missing or invalid values', () => {
     expect(formatDateTime(null)).toBe('')
     expect(formatDateTime('not a date')).toBe('')
+  })
+})
+
+describe('formatDate', () => {
+  it('shows an API date day-first, like timestamps', () => {
+    expect(formatDate('2026-12-19')).toBe('19.12.2026')
+  })
+
+  it('returns an empty string for missing or malformed values', () => {
+    expect(formatDate(null)).toBe('')
+    expect(formatDate('19.12.2026')).toBe('')
   })
 })
 

@@ -9,6 +9,7 @@ import { LoadState, PageHeader, Pagination, StatusBadge } from '../components/ui
 import { formatDateTime, formatMoney } from '../lib/format'
 import { useListParams } from '../lib/listParams'
 import { orderStatusTone, paymentStatusTone } from '../orders/status'
+import { columnLabels } from '../lib/columnLabels'
 
 type OrderStatus = components['schemas']['OrderStatus']
 
@@ -25,6 +26,11 @@ export function OrdersPage() {
   const { page, values, setFilters, hrefFor } = useListParams(['status', 'role', 'q'] as const)
   // A company that both buys and sells can look at one side at a time.
   const bothSides = user.company.type === 'both'
+  // The column that would name the user's own company on every row is left out: a shop sees who
+  // it bought from, a distributor whom it sold to. That also keeps each row's card short on phones.
+  const type = user.company.type
+  const showRetailer = !(type === 'retailer' || (type === 'both' && values.role === 'buyer'))
+  const showDistributor = !(type === 'distributor' || (type === 'both' && values.role === 'seller'))
 
   const query = {
     page,
@@ -79,12 +85,12 @@ export function OrdersPage() {
       ) : (
         <>
           <div className="card table-card">
-            <table className="table">
+            <table className="table" ref={columnLabels}>
               <thead>
                 <tr>
                   <th>{t('orders.columns.number')}</th>
-                  <th>{t('orders.columns.retailer')}</th>
-                  <th>{t('orders.columns.distributor')}</th>
+                  {showRetailer && <th>{t('orders.columns.retailer')}</th>}
+                  {showDistributor && <th>{t('orders.columns.distributor')}</th>}
                   <th>{t('orders.columns.status')}</th>
                   <th>{t('orders.columns.payment')}</th>
                   <th className="number">{t('orders.columns.total')}</th>
@@ -95,10 +101,10 @@ export function OrdersPage() {
                 {orders.data.items.map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <Link to={`/orders/${order.id}`}>{order.orderNumber}</Link>
+                      <Link className="row-link" to={`/orders/${order.id}`}>{order.orderNumber}</Link>
                     </td>
-                    <td>{order.retailer.name}</td>
-                    <td>{order.distributor.name}</td>
+                    {showRetailer && <td>{order.retailer.name}</td>}
+                    {showDistributor && <td>{order.distributor.name}</td>}
                     <td>
                       <StatusBadge tone={orderStatusTone[order.status]}>{t(`orderStatus.${order.status}`)}</StatusBadge>
                     </td>

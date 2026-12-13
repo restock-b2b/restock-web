@@ -111,7 +111,7 @@
 .empty-state { padding: 48px 24px; text-align: center; color: var(--color-text-muted); display: grid; gap: 16px; justify-items: center; }
 
 @media (max-width: 900px) {
-  .catalog-layout { grid-template-columns: 1fr; }
+  .catalog-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* The cart page */
@@ -162,6 +162,8 @@
   cursor: pointer;
 }
 .icon-button:hover:not(:disabled) { background: var(--color-danger-soft); color: var(--color-danger); }
+/* For actions that do not delete anything (open, mark read): a neutral hover instead of red. */
+.icon-button-plain:hover:not(:disabled) { background: var(--color-primary-soft); color: var(--color-primary); }
 
 .cart-bottom {
   display: grid;
@@ -181,7 +183,7 @@ textarea.input { padding: 10px 12px; resize: vertical; }
 .cart-totals .cart-total { padding-top: 10px; border-top: 1px solid var(--color-border); color: var(--color-text); font-size: 1.15rem; font-weight: 800; }
 
 @media (max-width: 900px) {
-  .cart-bottom, .cart-checkout { grid-template-columns: 1fr; }
+  .cart-bottom, .cart-checkout { grid-template-columns: minmax(0, 1fr); }
   .cart-lines th:nth-child(2), .cart-lines td:nth-child(2) { display: none; }
 }
 .product-name a { color: inherit; text-decoration: none; }
@@ -204,7 +206,7 @@ textarea.input { padding: 10px 12px; resize: vertical; }
 .quote { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: start; }
 .quote .facts dd { text-align: right; font-variant-numeric: tabular-nums; }
 
-@media (max-width: 900px) { .product-detail, .quote { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .product-detail, .quote { grid-template-columns: minmax(0, 1fr); } }
 .tier-table th + th, .tier-table td + td { padding-left: 16px; }
 
 /* The filters button only exists on narrow screens, where the filters fold away. */

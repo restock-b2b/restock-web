@@ -9,6 +9,8 @@ import { useCurrentUser } from '../auth/context'
 import { Dialog, FormError, LoadState, PageHeader, StatusBadge } from '../components/ui'
 import { formatQuantity, formatUnitPrice } from '../lib/format'
 import { useListParams } from '../lib/listParams'
+import { columnLabels } from '../lib/columnLabels'
+import { DateField } from '../components/DateField'
 
 type PriceList = components['schemas']['PriceListDto']
 
@@ -101,7 +103,7 @@ function Items({ list, canWrite }: { list: PriceList; canWrite: boolean }) {
         {items.data?.items.length === 0 ? (
           <p className="empty-state">{t('priceLists.noItems')}</p>
         ) : (
-          <table className="table">
+          <table className="table" ref={columnLabels}>
             <thead>
               <tr>
                 <th>{t('priceLists.product')}</th>
@@ -251,11 +253,11 @@ function NewListDialog({ first, onClose, onCreated }: { first: boolean; onClose(
         <div className="form-grid">
           <label className="field">
             <span>{t('priceLists.validFrom')} <small>{t('common.optional')}</small></span>
-            <input className="input" type="date" value={form.validFrom} onChange={(e) => setForm({ ...form, validFrom: e.target.value })} />
+            <DateField max={form.validTo || undefined} value={form.validFrom} onChange={(validFrom) => setForm({ ...form, validFrom })} clearable />
           </label>
           <label className="field">
             <span>{t('priceLists.validTo')} <small>{t('common.optional')}</small></span>
-            <input className="input" type="date" value={form.validTo} onChange={(e) => setForm({ ...form, validTo: e.target.value })} />
+            <DateField min={form.validFrom || undefined} value={form.validTo} onChange={(validTo) => setForm({ ...form, validTo })} clearable />
           </label>
         </div>
         <FormError error={create.error} labels={{ name: t('priceLists.name') }} />

@@ -1,6 +1,7 @@
 /* The shop's home page, and the sign-in page. */
 
-.home { display: grid; gap: 72px; }
+/* minmax(0, 1fr): the sections hold rows that scroll sideways on phones, which must not widen the page. */
+.home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px; }
 
 .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; }
 .hero h1 { margin: 20px 0 18px; font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 800; letter-spacing: -0.01em; }
@@ -104,7 +105,7 @@
 
 
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
 }
 .register-card { max-width: 640px; }
 .register-card h1 { font-size: 1.5rem; font-weight: 800; }
