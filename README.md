@@ -87,7 +87,8 @@ docker compose up -d --build        # http://localhost:5080; start the API stack
 ```
 
 The `Dockerfile` builds the app with Node and serves it with nginx (non-root, about 55 MB).
-nginx also forwards `/api` and `/health` to the API, so the browser again sees one origin. The
+nginx also forwards `/api` and `/health` to the API and `/storage` (read-only) to the image store,
+so the browser again sees one origin. The
 container joins the API stack's Docker network and reaches the API as `api`. To run it next to
 the API demo stack instead, on port 5081:
 
@@ -96,10 +97,11 @@ $env:API_NETWORK = "restock-demo_default"; $env:WEB_PORT = "5081"
 docker compose -p restock-web-demo up -d --build
 ```
 
-Outside compose, point nginx anywhere with the `API_UPSTREAM` variable (default `http://api:8080`).
-Behind nginx the API sees every request as coming from nginx, so its per-IP sign-in limit
-(10 a minute) is shared by everyone using that container. Trusting forwarded headers is part of
-deployment (stage 7).
+Outside compose, point nginx elsewhere with `API_UPSTREAM` (default `http://api:8080`) and
+`STORAGE_UPSTREAM` (default `http://rustfs:9000`). Locally the API sees every request as coming from
+nginx, so its per-IP sign-in limit (10 a minute) is shared by everyone using that container; on a
+server the API trusts the forwarded client address instead. Running on a server is described in
+the API repository's `deploy/README.md`.
 
 | Command | Does |
 |---|---|

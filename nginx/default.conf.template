@@ -1,9 +1,10 @@
-# Serves the built app and forwards /api and /health to the API, so the browser sees a single
-# origin: no CORS, and the refresh-token cookie (Path=/api, SameSite=Strict) just works.
-# TLS belongs to the reverse proxy in front of this container (deployment, stage 7).
+# Serves the built app and forwards /api and /health to the API and /storage to the image store, so
+# the browser sees a single origin: no CORS, the refresh-token cookie (Path=/api, SameSite=Strict)
+# just works, and images load over the site's own HTTPS. TLS belongs to the reverse proxy in front
+# of this container.
 #
-# A template: at start-up the nginx image fills in the API_UPSTREAM variable (only variables that are set,
-# so nginx's own $host etc. are kept) and writes the result to /etc/nginx/conf.d/default.conf.
+# A template: at start-up the nginx image fills in API_UPSTREAM and STORAGE_UPSTREAM (only variables
+# that are set, so nginx's own $host etc. are kept) and writes /etc/nginx/conf.d/default.conf.
 
 server {
     listen 8080;
@@ -21,8 +22,8 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        # The API does not trust these headers yet (UseForwardedHeaders is deployment work), so it
-        # sees nginx as the client: per-IP rate limits and audit IPs show this container's address.
+        # The API reads the client's address from X-Forwarded-For only with ForwardedHeaders:Enabled
+        # (the production compose file); otherwise it sees this container as the client.
 
         # The API accepts image uploads up to 5 MB; nginx's default limit is 1 MB.
         client_max_body_size 6m;
@@ -30,6 +31,14 @@ server {
 
     location = /health {
         proxy_pass ${API_UPSTREAM};
+    }
+
+    # Product images and company logos, read-only. The API hands out URLs under this path when its
+    # Storage:PublicBaseUrl is https://<site>/storage; the bucket allows reading single files, not
+    # listing them.
+    location /storage/ {
+        limit_except GET { deny all; }   # GET includes HEAD
+        proxy_pass ${STORAGE_UPSTREAM}/;
     }
 
     # Bundled files carry a content hash in their name, so they can be cached for good.

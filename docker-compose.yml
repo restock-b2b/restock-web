@@ -17,6 +17,7 @@ services:
     build: .
     environment:
       API_UPSTREAM: http://api:8080
+      STORAGE_UPSTREAM: http://rustfs:9000
     ports:
       # Not 5173, so it can run next to the Vite dev server (npm run dev).
       - "${WEB_PORT:-5080}:8080"
